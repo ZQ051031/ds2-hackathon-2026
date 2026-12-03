@@ -1,39 +1,47 @@
-# Pilot Lens — four-minute live demo
+# Pilot Lens — four-minute real-data jury demo
 
-**Before the timer:** Open a terminal in the repo root with Python 3.11+. Keep optional model settings blank. Rehearse the mock commands once. The fixture readings are synthetic; do not describe them as live pilot measurements. If the sandbox has since been verified, run the live variant in the presenter notes instead and quote only the values actually returned.
+**Before the timer — live data required.** Follow the [Friday runbook](FRIDAY_RUNBOOK.md) to verify both offers, confirm their terms allow recording the evidence, and pull real records from both pilots. The examples below are the Slovenia air-quality and Romania bike-station pilots. If the live catalog offers other metrics, change the question and narration to match. Prepare two terminal panes and a side-by-side slide, and check that no credentials or restricted data are visible. Fill bracketed text only from verified results; these are cues, not sample numbers.
 
-### 0:00–0:45 — The problem
+### 0:00–0:45 — Start with two questions
 
-“If I live in Murska Sobota, I don’t want to learn the structure of a particulate sensor feed before I can ask a basic question: how did the readings change? The readings are useful, but getting from a data offer to an understandable answer takes work. I built Pilot Lens to take that work off the resident’s hands. They ask in ordinary language and get a short briefing that says what it looked at, what changed, and what the readings cannot tell us.”
+**On screen:** Title and two audience questions: “How did the air readings change in Murska Sobota?” and “How did bike availability change in Cluj-Napoca?”
 
-### 0:45–1:25 — Discover the data
+**Say:** “A resident and a cyclist shouldn’t need to decipher sensor feeds to find out what changed. I built Pilot Lens to take a plain-language question, find a DS2 data offer and explain the observations it actually retrieved. I’ll use the same workflow for two pilots and show what each answer can and can’t tell us.”
 
-```sh
-python -m pilot_lens --mode mock catalog
-```
+### 0:45–1:25 — Discover the source and preview the offer
 
-“This is an offline rehearsal with synthetic datasets inspired by the DS2 pilots. The command makes a real HTTP request to a local connector replica. The catalog separates an asset from its offer and tells me whether it supports HTTP pull. Here are Murska Sobota air quality, Cluj bike stations, and Greek farm soil moisture. The same client can target the sandbox by changing its configuration. It doesn’t guess where to find raw pilot data.”
-
-### 1:25–2:35 — Ask the agent
+**On screen — live sandbox required:** Show the discovered Slovenia and Romania catalog entries. Run the Slovenia preview below; point to the asset, its offer, and `Preview only`. Terms should already have been reviewed for both offers during rehearsal.
 
 ```sh
-python -m pilot_lens --mode mock ask "What changed in Murska Sobota air quality?"
+python -m pilot_lens --env-file "$SI_CONFIG" ask "$SI_QUESTION" --dataset "$SI_ASSET_ID" --offer "$SI_OFFER_ID"
 ```
 
-“Watch the trace. It chooses the air quality asset and its advertised offer. Then it waits for the connector to finalize an agreement. Only after the transfer starts does it obtain the endpoint data reference and use the scoped authorization to pull the data. We see the negotiation, agreement, and transfer IDs, but not the credentials.
+**Say:** “I’ve pinned an asset and offer from the live catalog for each question. This step shows the provider’s terms and stops without creating an agreement. Only an explicit acceptance lets the agent go on to pull the data.”
 
-“In this fixture, there are four observations. PM2.5 ranged from 12 to 22 micrograms per cubic meter. The last value, 18, is higher than the first, 12, but below the peak. The report shows the timestamps and how many rows support each measurement. It does not claim that the air is safe or that the readings predict tomorrow.”
+### 1:25–2:35 — Accept and explain the Slovenia reading
 
-### 2:35–3:20 — Show that the question changes the route
+**On screen — live data required:** Run the accepted Slovenia pull. Point to `FINALIZED`, `STARTED`, and `Data pull`, then to the source, timestamp window and briefing. If the request stalls, switch to a permitted capture from rehearsal and label it as previously retrieved real data.
 
 ```sh
-python -m pilot_lens --mode mock ask "What changed at the Cluj bike stations?"
+python -m pilot_lens --env-file "$SI_CONFIG" ask "$SI_QUESTION" --dataset "$SI_ASSET_ID" --offer "$SI_OFFER_ID" --accept-offer
 ```
 
-“I didn’t change the connector or write another query. A different question selects a different offer. In this fixture the recorded count falls from eight available bikes to five. That’s a useful description of two observations, not a guarantee about the next bike. If catalog metadata is ambiguous, Pilot Lens asks me to choose an asset; it doesn’t quietly use a random source.”
+**Say:** “The connector finalized an agreement, started the transfer, and gave the agent scoped access to the data. For [verified location and time window], [metric and unit] had [plain-language finding supported by the output] across [number of valid observations]. This describes the returned readings. It doesn’t tell me whether the air is safe or what tomorrow will look like.”
 
-### 3:20–4:00 — Close on trust and usefulness
+### 2:35–3:20 — Pull Romania and compare the two pilots
 
-“The useful part isn’t hiding the dataspace. It’s making the steps visible without making the resident learn them. Pilot Lens uses the catalog, the offer, the agreement, and a scoped data pull. In live mode I can preview the offer before authorizing negotiation. The briefing stays tied to the records that actually came back. The same pattern can help a resident, a commuter, or a farm manager ask a simple question and understand what the data says—without overclaiming what it means.”
+**On screen — live data required:** Run the Romania pull in the second pane, or show a permitted capture of its verified real-data run if timing is tight. Then show Slovenia and Romania side by side, each with the source/location, its own time window and unit, sample count, and one plain-language takeaway.
 
-**Presenter notes:** Once the sandbox is configured and tested, show `python -m pilot_lens check` and run the README's preview and accepted pull commands using a verified real dataset. If credentials, offer permissions, or the feed are unavailable, use the clearly labeled mock demo. No video is required to use this script.
+```sh
+python -m pilot_lens --env-file "$RO_CONFIG" ask "$RO_QUESTION" --dataset "$RO_ASSET_ID" --offer "$RO_OFFER_ID" --accept-offer
+```
+
+**Say:** “The Cluj feed reported [verified mobility finding, with station or coverage if known]. On the left, the air readings answer a resident’s question about observed pollution. On the right, the mobility records answer a cyclist’s question about observed availability. I’m comparing what people can learn from the two feeds, not comparing their numbers or claiming one caused the other.”
+
+### 3:20–4:00 — Close with the evidence and its limits
+
+**On screen:** Keep the two source-labeled takeaways visible; if Marketplace upload or a deployed run succeeded, show only verified evidence of that result.
+
+**Say:** “Pilot Lens makes the records useful without hiding where they came from. You can see which offer was accepted and what the provider returned. The two feeds measure different things, and neither reading is a forecast. The same DS2 workflow turns each into an answer a person can use.”
+
+**Fallback:** If only one pilot is verified, show that one and state that the second could not be verified. If neither is verified, label any mock rehearsal as synthetic and do not present it as a real-data run. Do not offer to record or share outputs that the provider’s terms do not permit.

@@ -74,4 +74,4 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-The suite runs without a sandbox, model account, or internet connection after installing pytest. The [four-minute pitch](DEMO_SCRIPT.md) uses the same loopback flow as the end-to-end test.
+The suite runs without a sandbox, model account, or internet connection after installing pytest. For the live event, use the [Friday runbook](FRIDAY_RUNBOOK.md) and the [four-minute real-data pitch](DEMO_SCRIPT.md).
